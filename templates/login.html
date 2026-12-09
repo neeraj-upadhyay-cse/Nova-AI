@@ -1,172 +1,625 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | NovaAI</title>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 
-    <title>Login - NovaAI</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='style.css') }}"
-    >
+        :root {
+            --bg: #080b16;
+            --panel: #101529;
+            --text: #f4f6ff;
+            --muted: #9ba5c4;
+            --purple: #8b5cf6;
+            --cyan: #45e5ff;
+            --border: rgba(255, 255, 255, 0.10);
+        }
 
+        body.auth-body {
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(ellipse at 15% 15%, rgba(105, 55, 220, .20), transparent 38%),
+                radial-gradient(ellipse at 85% 85%, rgba(0, 190, 220, .12), transparent 35%),
+                var(--bg);
+            overflow-x: hidden;
+        }
+
+        .ai-background {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .ai-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: linear-gradient(to bottom, black, transparent 90%);
+        }
+
+        .ai-glow {
+            position: absolute;
+            width: 450px;
+            height: 450px;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: .20;
+            background: var(--purple);
+            top: -180px;
+            left: -120px;
+        }
+
+        .ai-orb {
+            position: absolute;
+            width: 360px;
+            height: 360px;
+            right: -150px;
+            bottom: -130px;
+            border-radius: 50%;
+            background: var(--cyan);
+            filter: blur(120px);
+            opacity: .13;
+        }
+
+        .ai-lines {
+            position: absolute;
+            inset: 0;
+            opacity: .2;
+            background: linear-gradient(
+                125deg,
+                transparent 30%,
+                rgba(139, 92, 246, .09) 50%,
+                transparent 70%
+            );
+        }
+
+        .auth-page {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 42px 6%;
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            align-items: center;
+            gap: 8%;
+        }
+
+        .auth-brand {
+            max-width: 580px;
+            animation: slideIn .8s ease both;
+        }
+
+        .brand-top {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 70px;
+        }
+
+        .brand-icon {
+            width: 52px;
+            height: 52px;
+            display: grid;
+            place-items: center;
+            border-radius: 17px;
+            font-size: 27px;
+            color: white;
+            background: linear-gradient(135deg, #8b5cf6, #4f46e5 60%, #22d3ee);
+            box-shadow: 0 0 35px rgba(139, 92, 246, .3);
+        }
+
+        .brand-name {
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .brand-name span {
+            color: #a78bfa;
+        }
+
+        .brand-eyebrow {
+            color: #a78bfa;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+
+        .brand-heading {
+            font-size: clamp(38px, 4.5vw, 66px);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -2.8px;
+            margin-bottom: 24px;
+        }
+
+        .brand-heading .gradient-text {
+            background: linear-gradient(90deg, #b8a0ff, #54e8ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .brand-description {
+            max-width: 450px;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.9;
+            margin-bottom: 35px;
+        }
+
+        .brand-features {
+            display: grid;
+            gap: 17px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #d7dcf2;
+            font-size: 14px;
+        }
+
+        .feature-icon {
+            width: 34px;
+            height: 34px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            color: #bba4ff;
+            border: 1px solid rgba(167, 139, 250, .22);
+            border-radius: 11px;
+            background: rgba(139, 92, 246, .10);
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 460px;
+            justify-self: end;
+            padding: 43px;
+            border: 1px solid var(--border);
+            border-radius: 27px;
+            background: linear-gradient(
+                145deg,
+                rgba(20, 26, 49, .94),
+                rgba(12, 16, 32, .96)
+            );
+            box-shadow:
+                0 30px 90px rgba(0, 0, 0, .30),
+                inset 0 1px 0 rgba(255, 255, 255, .04);
+            backdrop-filter: blur(20px);
+            animation: cardIn .8s ease both;
+        }
+
+        .auth-logo {
+            width: 54px;
+            height: 54px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 28px;
+            border-radius: 17px;
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            font-size: 28px;
+            box-shadow: 0 8px 28px rgba(139, 92, 246, .24);
+        }
+
+        .auth-card h1 {
+            font-size: 30px;
+            font-weight: 750;
+            letter-spacing: -1px;
+            margin-bottom: 10px;
+        }
+
+        .auth-subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 31px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #e5e8f6;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            height: 53px;
+            padding: 0 16px;
+            border: 1px solid rgba(255, 255, 255, .11);
+            border-radius: 12px;
+            outline: none;
+            background: rgba(255, 255, 255, .035);
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color .2s, box-shadow .2s, background .2s;
+        }
+
+        .input-wrap input::placeholder {
+            color: #68718f;
+        }
+
+        .input-wrap input:focus {
+            border-color: rgba(167, 139, 250, .8);
+            background: rgba(139, 92, 246, .045);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, .10);
+        }
+
+        .password-input {
+            padding-right: 75px !important;
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 14px;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #a78bfa;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .password-toggle:hover {
+            color: var(--cyan);
+        }
+
+        .form-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 3px 0 25px;
+            font-size: 12px;
+        }
+
+        .remember-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            cursor: pointer;
+        }
+
+        .remember-option input {
+            accent-color: var(--purple);
+            width: 14px;
+            height: 14px;
+        }
+
+        .forgot-link,
+        .register-link {
+            color: #b6a0ff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .forgot-link:hover,
+        .register-link:hover {
+            color: var(--cyan);
+        }
+
+        .auth-btn {
+            width: 100%;
+            min-height: 54px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(100deg, #8b5cf6, #6366f1 55%, #477bfa);
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 9px 28px rgba(99, 102, 241, .22);
+            transition: transform .2s, box-shadow .2s, opacity .2s;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 13px 35px rgba(99, 102, 241, .35);
+        }
+
+        .auth-btn:disabled {
+            opacity: .7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .auth-message {
+            display: none;
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .auth-message.error {
+            display: block;
+            color: #ffb4bd;
+            border: 1px solid rgba(248, 113, 113, .25);
+            background: rgba(248, 113, 113, .08);
+        }
+
+        .auth-message.success {
+            display: block;
+            color: #86efac;
+            border: 1px solid rgba(74, 222, 128, .25);
+            background: rgba(74, 222, 128, .08);
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 25px 0;
+            color: #6e7794;
+            font-size: 11px;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .register-text {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .auth-footer {
+            margin-top: 31px;
+            text-align: center;
+            color: #6e7794;
+            font-size: 11px;
+        }
+
+        .auth-footer span {
+            color: #a78bfa;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 900px) {
+            .auth-page {
+                grid-template-columns: 1fr;
+                gap: 35px;
+                max-width: 600px;
+                padding: 35px 24px;
+            }
+
+            .auth-brand {
+                max-width: 100%;
+            }
+
+            .brand-top {
+                margin-bottom: 35px;
+            }
+
+            .brand-heading {
+                font-size: clamp(36px, 8vw, 54px);
+            }
+
+            .brand-description {
+                margin-bottom: 23px;
+            }
+
+            .brand-features {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .auth-card {
+                justify-self: center;
+                max-width: 520px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-page {
+                padding: 25px 16px;
+                gap: 27px;
+            }
+
+            .brand-top {
+                margin-bottom: 27px;
+            }
+
+            .brand-icon {
+                width: 44px;
+                height: 44px;
+                border-radius: 14px;
+            }
+
+            .brand-name {
+                font-size: 24px;
+            }
+
+            .brand-eyebrow {
+                font-size: 10px;
+                letter-spacing: 2px;
+                margin-bottom: 14px;
+            }
+
+            .brand-heading {
+                font-size: 37px;
+                letter-spacing: -1.8px;
+                margin-bottom: 15px;
+            }
+
+            .brand-description {
+                font-size: 13px;
+                line-height: 1.8;
+            }
+
+            .feature {
+                font-size: 12px;
+            }
+
+            .auth-card {
+                padding: 28px 22px;
+                border-radius: 21px;
+            }
+
+            .auth-card h1 {
+                font-size: 27px;
+            }
+
+            .form-options {
+                font-size: 11px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
 </head>
-
 
 <body class="auth-body">
 
-    <!-- ==========================================
-         AI BACKGROUND
-    =========================================== -->
-
-    <div class="ai-background">
-
+    <div class="ai-background" aria-hidden="true">
         <div class="ai-grid"></div>
-
-        <div class="ai-glow ai-glow-one"></div>
-
-        <div class="ai-glow ai-glow-two"></div>
-
-        <div class="ai-orb ai-orb-one"></div>
-
-        <div class="ai-orb ai-orb-two"></div>
-
-        <div class="ai-lines">
-
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-
-        </div>
-
+        <div class="ai-glow"></div>
+        <div class="ai-orb"></div>
+        <div class="ai-lines"></div>
     </div>
 
+    <main class="auth-page">
 
-    <!-- ==========================================
-         AUTH PAGE
-    =========================================== -->
-
-    <div class="auth-page">
-
-
-        <!-- ======================================
-             NOVAAI BRAND
-        ======================================= -->
-
-        <div class="auth-brand">
-
-            <div class="auth-brand-icon">
-                ✦
+        <!-- LEFT: BRANDING -->
+        <section class="auth-brand">
+            <div class="brand-top">
+                <div class="brand-icon">✦</div>
+                <div class="brand-name">Nova<span>AI</span></div>
             </div>
 
-            <div class="auth-brand-name">
-                NovaAI
-            </div>
+            <p class="brand-eyebrow">Your intelligent workspace</p>
 
-            <div class="auth-brand-tagline">
-                Intelligent conversations. Reimagined.
-            </div>
+            <h2 class="brand-heading">
+                Think smarter.<br>
+                Create <span class="gradient-text">faster.</span>
+            </h2>
 
-        </div>
-
-
-        <!-- ======================================
-             LOGIN CARD
-        ======================================= -->
-
-        <div class="auth-card">
-
-
-            <!-- CARD LOGO -->
-
-            <div class="auth-logo">
-
-                <span>✦</span>
-
-                NovaAI
-
-            </div>
-
-
-            <!-- HEADING -->
-
-            <h1>
-                Welcome Back
-            </h1>
-
-
-            <p class="auth-subtitle">
-
-                Login to continue using NovaAI
-
+            <p class="brand-description">
+                Meet your AI-powered companion for ideas, learning,
+                problem-solving and creativity. Your next great idea
+                starts with a conversation.
             </p>
 
+            <div class="brand-features">
+                <div class="feature">
+                    <div class="feature-icon">✧</div>
+                    <span>Get intelligent answers in seconds</span>
+                </div>
 
-            <!-- ==================================
-                 LOGIN FORM
-            =================================== -->
+                <div class="feature">
+                    <div class="feature-icon">⌘</div>
+                    <span>Explore ideas and solve problems</span>
+                </div>
 
-            <form
-                id="loginForm"
-                onsubmit="handleLogin(event)"
-            >
+                <div class="feature">
+                    <div class="feature-icon">↗</div>
+                    <span>A cleaner, smarter way to work</span>
+                </div>
+            </div>
+        </section>
 
+        <!-- RIGHT: LOGIN FORM -->
+        <section class="auth-card">
 
-                <!-- EMAIL -->
+            <div class="auth-logo">✦</div>
+
+            <h1>Welcome back</h1>
+            <p class="auth-subtitle">
+                Sign in to continue your journey with NovaAI.
+            </p>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
 
                 <div class="form-group">
-
-                    <label for="email">
-                        Email Address
-                    </label>
-
-                    <div class="auth-input-wrapper">
-
-                        <span class="auth-input-icon">
-                            @
-                        </span>
-
+                    <label for="email">Email address</label>
+                    <div class="input-wrap">
                         <input
                             type="email"
                             id="email"
                             name="email"
-                            placeholder="Enter your email"
+                            placeholder="you@example.com"
                             autocomplete="email"
                             required
                         >
-
                     </div>
-
                 </div>
 
-
-                <!-- PASSWORD -->
-
                 <div class="form-group">
-
-                    <label for="password">
-                        Password
-                    </label>
-
-                    <div class="auth-input-wrapper">
-
-                        <span class="auth-input-icon">
-                            ●
-                        </span>
-
+                    <label for="password">Password</label>
+                    <div class="input-wrap">
                         <input
                             type="password"
                             id="password"
                             name="password"
+                            class="password-input"
                             placeholder="Enter your password"
                             autocomplete="current-password"
                             required
@@ -175,399 +628,118 @@
                         <button
                             type="button"
                             class="password-toggle"
+                            id="passwordToggle"
                             onclick="togglePassword()"
                             aria-label="Show password"
-                        >
-                            👁
-                        </button>
-
+                        >Show</button>
                     </div>
-
                 </div>
 
-
-                <!-- ==================================
-                     OPTIONS
-                =================================== -->
-
                 <div class="form-options">
-
-
-                    <label class="remember-me">
-
-                        <input
-                            type="checkbox"
-                            id="remember"
-                        >
-
-                        <span>
-                            Remember me
-                        </span>
-
+                    <label class="remember-option">
+                        <input type="checkbox" id="rememberMe" name="remember">
+                        <span>Remember me</span>
                     </label>
-
 
                     <a
                         href="#"
-                        onclick="forgotPassword(event)"
-                    >
-                        Forgot password?
-                    </a>
-
-
+                        class="forgot-link"
+                        onclick="forgotPassword(); return false;"
+                    >Forgot password?</a>
                 </div>
 
-
-                <!-- ==================================
-                     LOGIN BUTTON
-                =================================== -->
-
-                <button
-                    type="submit"
-                    class="auth-btn"
-                    id="loginButton"
-                >
-
-                    <span>
-                        Login
-                    </span>
-
-                    <span class="auth-btn-arrow">
-                        →
-                    </span>
-
+                <button type="submit" class="auth-btn" id="loginButton">
+                    <span id="loginButtonText">Sign in to NovaAI</span>
+                    <span aria-hidden="true">→</span>
                 </button>
 
-
-                <!-- MESSAGE -->
-
                 <div
-                    id="loginMessage"
                     class="auth-message"
+                    id="loginMessage"
+                    role="status"
+                    aria-live="polite"
                 ></div>
-
 
             </form>
 
+            <div class="auth-divider">NEW TO NOVAAI?</div>
 
-            <!-- ==================================
-                 REGISTER
-            =================================== -->
+            <p class="register-text">
+                Don't have an account?
+                <a href="/register" class="register-link">Create account</a>
+            </p>
 
-            <div class="auth-divider">
-
-                <span>
-                    OR
-                </span>
-
+            <div class="auth-footer">
+                Powered by <span>NovaAI</span> · Your ideas, amplified.
             </div>
 
-
-            <div class="auth-switch">
-
-                <span>
-                    Don't have an account?
-                </span>
-
-                <a href="/register">
-                    Create Account
-                </a>
-
-            </div>
-
-
-        </div>
-
-
-        <!-- ======================================
-             FOOTER
-        ======================================= -->
-
-        <div class="auth-footer">
-
-            <span>
-                ✦
-            </span>
-
-            Powered by NovaAI
-
-        </div>
-
-
-    </div>
-
-
-    <!-- ==========================================
-         LOGIN JAVASCRIPT
-    =========================================== -->
+        </section>
+    </main>
 
     <script>
-
-
-        // ==========================================
-        // LOGIN
-        // ==========================================
-
         async function handleLogin(event) {
-
             event.preventDefault();
 
-
-            const email =
-                document.getElementById(
-                    "email"
-                ).value.trim();
-
-
-            const password =
-                document.getElementById(
-                    "password"
-                ).value;
-
-
-            const message =
-                document.getElementById(
-                    "loginMessage"
-                );
-
-
-            const loginButton =
-                document.getElementById(
-                    "loginButton"
-                );
-
-
-            // ======================================
-            // VALIDATION
-            // ======================================
-
-            if (!email || !password) {
-
-                message.textContent =
-                    "Please enter email and password.";
-
-                message.className =
-                    "auth-message error";
-
-                return;
-
-            }
-
-
-            // ======================================
-            // LOADING
-            // ======================================
-
-            loginButton.disabled = true;
-
-            loginButton.innerHTML =
-                `
-                    <span>
-                        Logging in...
-                    </span>
-
-                    <span class="auth-spinner"></span>
-                `;
+            const form = document.getElementById("loginForm");
+            const button = document.getElementById("loginButton");
+            const buttonText = document.getElementById("loginButtonText");
+            const message = document.getElementById("loginMessage");
 
             message.textContent = "";
+            message.className = "auth-message";
 
-            message.className =
-                "auth-message";
-
+            button.disabled = true;
+            buttonText.textContent = "Signing in...";
 
             try {
+                const formData = new FormData(form);
 
+                const response = await fetch("/login", {
+                    method: "POST",
+                    body: formData
+                });
 
-                // ==================================
-                // FORM DATA
-                // ==================================
+                const data = await response.json();
 
-                const formData =
-                    new FormData();
-
-
-                formData.append(
-                    "email",
-                    email
-                );
-
-
-                formData.append(
-                    "password",
-                    password
-                );
-
-
-                // ==================================
-                // SEND REQUEST
-                // ==================================
-
-                const response =
-                    await fetch(
-                        "/login",
-                        {
-                            method: "POST",
-                            body: formData
-                        }
-                    );
-
-
-                // ==================================
-                // SERVER RESPONSE
-                // ==================================
-
-                const data =
-                    await response.json();
-
-
-                // ==================================
-                // LOGIN FAILED
-                // ==================================
-
-                if (
-                    !response.ok ||
-                    !data.success
-                ) {
-
-                    message.textContent =
-                        data.message ||
-                        "Login failed. Please try again.";
-
-                    message.className =
-                        "auth-message error";
-
-                    return;
-
+                if (!response.ok || !data.success) {
+                    throw new Error(data.message || "Login failed. Please try again.");
                 }
 
+                message.textContent = data.message || "Login successful!";
+                message.className = "auth-message success";
 
-                // ==================================
-                // LOGIN SUCCESS
-                // ==================================
-
-                message.textContent =
-                    "Login successful. Opening NovaAI...";
-
-                message.className =
-                    "auth-message success";
-
-
-                // ==================================
-                // REDIRECT
-                // ==================================
-
-                setTimeout(
-                    function () {
-
-                        window.location.href =
-                            data.redirect || "/";
-
-                    },
-                    500
-                );
-
+                window.location.href = data.redirect || "/";
 
             } catch (error) {
-
-
-                console.error(
-                    "Login Error:",
-                    error
-                );
-
-
                 message.textContent =
-                    "Unable to connect to NovaAI server.";
+                    error.message || "Something went wrong. Please try again.";
 
-                message.className =
-                    "auth-message error";
+                message.className = "auth-message error";
 
-
-            } finally {
-
-
-                // ==================================
-                // RESTORE BUTTON
-                // ==================================
-
-                loginButton.disabled = false;
-
-                loginButton.innerHTML =
-                    `
-                        <span>
-                            Login
-                        </span>
-
-                        <span class="auth-btn-arrow">
-                            →
-                        </span>
-                    `;
-
+                button.disabled = false;
+                buttonText.textContent = "Sign in to NovaAI";
             }
-
         }
-
-
-        // ==========================================
-        // SHOW / HIDE PASSWORD
-        // ==========================================
 
         function togglePassword() {
+            const password = document.getElementById("password");
+            const toggle = document.getElementById("passwordToggle");
 
-            const password =
-                document.getElementById(
-                    "password"
-                );
-
-            const button =
-                document.querySelector(
-                    ".password-toggle"
-                );
-
-
-            if (
-                password.type ===
-                "password"
-            ) {
-
-                password.type =
-                    "text";
-
-                button.textContent =
-                    "🙈";
-
+            if (password.type === "password") {
+                password.type = "text";
+                toggle.textContent = "Hide";
+                toggle.setAttribute("aria-label", "Hide password");
             } else {
-
-                password.type =
-                    "password";
-
-                button.textContent =
-                    "👁";
-
+                password.type = "password";
+                toggle.textContent = "Show";
+                toggle.setAttribute("aria-label", "Show password");
             }
-
         }
 
-
-        // ==========================================
-        // FORGOT PASSWORD
-        // ==========================================
-
-        function forgotPassword(event) {
-
-            event.preventDefault();
-
-
-            alert(
-                "Password recovery will be added later."
-            );
-
+        function forgotPassword() {
+            alert("Password recovery will be added later.");
         }
-
-
     </script>
 
-
 </body>
-
 </html>
