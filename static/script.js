@@ -1,92 +1,92 @@
-// ==========================================
-// NOVAAI CHAT SYSTEM
-// ==========================================
-
 const input = document.getElementById("userInput");
 const messages = document.getElementById("messages");
 const chatList = document.getElementById("chatList");
 
 // ==========================================
-// IMAGE ELEMENTS
+// CHAT HISTORY - MYSQL BACKEND
 // ==========================================
 
-const imageInput = document.getElementById("imageInput");
-const attachBtn = document.getElementById("attachBtn");
-const imagePreview = document.getElementById("imagePreview");
-const previewImage = document.getElementById("previewImage");
-const removeImageBtn = document.getElementById("removeImageBtn");
-
-let selectedImage = null;
-
-
-// ==========================================
-// CHAT HISTORY
-// ==========================================
-
-let chatHistory = JSON.parse(
-    localStorage.getItem("novaAI_chatHistory")
-) || [];
-
+let chatHistory = [];
 let currentChatId = null;
+let chatSearchInput = null;
+
+
+// ==========================================
+// LOAD CHAT HISTORY FROM MYSQL
+// ==========================================
+
+async function loadChatHistoryFromServer() {
+
+    try {
+
+        const response = await fetch("/chats", {
+            method: "GET",
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to load chat history.");
+        }
+
+        const data = await response.json();
+
+        const serverChats = Array.isArray(data)
+            ? data
+            : (data.chats || []);
+
+        chatHistory = serverChats.map(chat => ({
+            id: String(chat.id),
+            title: chat.title || "New Chat",
+            messages: Array.isArray(chat.messages)
+                ? chat.messages
+                : []
+        }));
+
+        displayChatHistory();
+
+    } catch (error) {
+
+        console.error("Chat History Load Error:", error);
+
+        chatHistory = [];
+
+        displayChatHistory();
+
+    }
+
+}
 
 
 // ==========================================
 // CHAT SEARCH
 // ==========================================
 
-let chatSearchInput = null;
-
-
-// ==========================================
-// CREATE CHAT SEARCH BOX
-// ==========================================
-
 function createChatSearch() {
 
-    if (!chatList) {
-        return;
-    }
+    if (!chatList) return;
 
     if (document.getElementById("chatSearchInput")) {
-        chatSearchInput =
-            document.getElementById("chatSearchInput");
-
+        chatSearchInput = document.getElementById("chatSearchInput");
         return;
     }
 
-    chatSearchInput =
-        document.createElement("input");
+    chatSearchInput = document.createElement("input");
 
-    chatSearchInput.id =
-        "chatSearchInput";
-
-    chatSearchInput.className =
-        "chat-search-input";
-
-    chatSearchInput.type =
-        "text";
-
-    chatSearchInput.placeholder =
-        "🔍 Search chats...";
-
-    chatSearchInput.autocomplete =
-        "off";
+    chatSearchInput.id = "chatSearchInput";
+    chatSearchInput.className = "chat-search-input";
+    chatSearchInput.type = "text";
+    chatSearchInput.placeholder = "🔍 Search chats...";
+    chatSearchInput.autocomplete = "off";
 
     chatList.parentNode.insertBefore(
         chatSearchInput,
         chatList
     );
 
-    chatSearchInput.addEventListener(
-        "input",
-        function () {
+    chatSearchInput.addEventListener("input", function () {
+        displayChatHistory(chatSearchInput.value);
+    });
 
-            displayChatHistory(
-                chatSearchInput.value
-            );
-
-        }
-    );
 }
 
 
@@ -96,122 +96,206 @@ function createChatSearch() {
 
 function displayChatHistory(searchText = "") {
 
-    if (!chatList) {
-        return;
-    }
+    if (!chatList) return;
 
     chatList.innerHTML = "";
 
-    const search =
-        searchText
-            .trim()
-            .toLowerCase();
+    const search = searchText.trim().toLowerCase();
 
-    const filteredChats =
-        chatHistory.filter(chat => {
+    const filteredChats = chatHistory.filter(chat => {
 
-            if (!search) {
-                return true;
-            }
+        if (!search) return true;
 
-            return (
-                chat.title &&
-                chat.title
-                    .toLowerCase()
-                    .includes(search)
-            );
+        return (chat.title || "New Chat")
+            .toLowerCase()
+            .includes(search);
 
-        });
+    });
 
+    if (filteredChats.length === 0 && search) {
 
-    // ======================================
-    // NO SEARCH RESULTS
-    // ======================================
+        const noResult = document.createElement("div");
 
-    if (
-        filteredChats.length === 0 &&
-        search
-    ) {
+        noResult.className = "no-chat-results";
+        noResult.textContent = "No chats found";
 
-        const noResult =
-            document.createElement("div");
-
-        noResult.className =
-            "no-chat-results";
-
-        noResult.textContent =
-            "No chats found";
-
-        chatList.appendChild(
-            noResult
-        );
+        chatList.appendChild(noResult);
 
         return;
+
     }
-
-
-    // ======================================
-    // DISPLAY CHATS
-    // ======================================
 
     filteredChats.forEach(chat => {
 
-        const chatItem =
-            document.createElement("div");
+        const chatItem = document.createElement("div");
 
-        chatItem.className =
-            "chat-history-item";
+        chatItem.className = "chat-history-item";
 
-        if (
-            chat.id === currentChatId
-        ) {
-
-            chatItem.classList.add(
-                "active-chat"
-            );
-
+        if (String(chat.id) === String(currentChatId)) {
+            chatItem.classList.add("active-chat");
         }
 
-        chatItem.textContent =
-            chat.title || "New Chat";
+        const title = document.createElement("span");
 
-        chatItem.title =
-            chat.title || "New Chat";
+        title.className = "chat-history-title";
+        title.textContent = chat.title || "New Chat";
+        title.title = chat.title || "New Chat";
 
-        chatItem.onclick =
-            function () {
+        const deleteButton = document.createElement("button");
 
-                loadChat(chat.id);
+        deleteButton.className = "delete-chat-button";
+        deleteButton.type = "button";
+        deleteButton.textContent = "🗑️";
+        deleteButton.title = "Delete chat";
 
-            };
-
-        chatList.appendChild(
-            chatItem
+        deleteButton.setAttribute(
+            "aria-label",
+            "Delete chat: " + (chat.title || "New Chat")
         );
 
+        deleteButton.addEventListener("click", function (event) {
+
+            event.stopPropagation();
+
+            deleteChat(chat.id);
+
+        });
+
+        chatItem.appendChild(title);
+        chatItem.appendChild(deleteButton);
+
+        chatItem.addEventListener("click", function () {
+            loadChat(chat.id);
+        });
+
+        chatList.appendChild(chatItem);
+
     });
+
 }
 
 
 // ==========================================
-// SAVE CHAT HISTORY
+// DELETE CHAT FROM MYSQL
 // ==========================================
 
-function saveChatHistory() {
+async function deleteChat(chatId) {
 
-    localStorage.setItem(
-        "novaAI_chatHistory",
-        JSON.stringify(chatHistory)
+    const chat = chatHistory.find(
+        item => String(item.id) === String(chatId)
     );
 
-    const currentSearch =
-        chatSearchInput
-            ? chatSearchInput.value
-            : "";
+    if (!chat) return;
 
-    displayChatHistory(
-        currentSearch
+    const confirmed = window.confirm(
+        'Delete "' + (chat.title || "New Chat") +
+        '"? This cannot be undone.'
     );
+
+    if (!confirmed) return;
+
+    try {
+
+        const response = await fetch(
+            "/chats/" + encodeURIComponent(chatId),
+            {
+                method: "DELETE",
+                credentials: "same-origin"
+            }
+        );
+
+        if (!response.ok) {
+
+            const errorData = await response.json().catch(() => ({}));
+
+            throw new Error(
+                errorData.message || "Unable to delete chat."
+            );
+
+        }
+
+        chatHistory = chatHistory.filter(
+            item => String(item.id) !== String(chatId)
+        );
+
+        if (String(currentChatId) === String(chatId)) {
+
+            currentChatId = null;
+
+            newChat();
+
+        } else {
+
+            displayChatHistory(
+                chatSearchInput ? chatSearchInput.value : ""
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error("Delete Chat Error:", error);
+
+        alert(error.message || "Unable to delete chat.");
+
+    }
+
+}
+
+
+// ==========================================
+// SAVE CURRENT CHAT TO MYSQL
+// ==========================================
+
+async function saveChatHistory() {
+
+    const currentSearch = chatSearchInput
+        ? chatSearchInput.value
+        : "";
+
+    displayChatHistory(currentSearch);
+
+    const currentChat = getCurrentChat();
+
+    if (!currentChat || currentChat.messages.length === 0) {
+        return false;
+    }
+
+    try {
+
+        const response = await fetch("/chats", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                id: String(currentChat.id),
+                title: currentChat.title || "New Chat",
+                messages: currentChat.messages
+            })
+        });
+
+        if (!response.ok) {
+
+            const errorData = await response.json().catch(() => ({}));
+
+            throw new Error(
+                errorData.message || "Unable to save chat."
+            );
+
+        }
+
+        return true;
+
+    } catch (error) {
+
+        console.error("Save Chat Error:", error);
+
+        return false;
+
+    }
+
 }
 
 
@@ -222,23 +306,20 @@ function saveChatHistory() {
 function createNewChat(title) {
 
     const chat = {
-
-        id: Date.now(),
-
+        id: "chat_" + Date.now() + "_" +
+            Math.random().toString(36).substring(2, 8),
         title: title,
-
         messages: []
-
     };
 
     chatHistory.unshift(chat);
 
-    currentChatId =
-        chat.id;
+    currentChatId = chat.id;
 
-    saveChatHistory();
+    displayChatHistory();
 
     return chat;
+
 }
 
 
@@ -249,9 +330,9 @@ function createNewChat(title) {
 function getCurrentChat() {
 
     return chatHistory.find(
-        chat =>
-            chat.id === currentChatId
+        chat => String(chat.id) === String(currentChatId)
     );
+
 }
 
 
@@ -261,8 +342,7 @@ function getCurrentChat() {
 
 function getMessageTime() {
 
-    const now =
-        new Date();
+    const now = new Date();
 
     return now.toLocaleTimeString(
         [],
@@ -271,156 +351,7 @@ function getMessageTime() {
             minute: "2-digit"
         }
     );
-}
 
-
-// ==========================================
-// IMAGE UPLOAD
-// ==========================================
-
-if (attachBtn && imageInput) {
-
-    attachBtn.addEventListener(
-        "click",
-        function () {
-
-            imageInput.click();
-
-        }
-    );
-}
-
-
-if (imageInput) {
-
-    imageInput.addEventListener(
-        "change",
-        function () {
-
-            const file =
-                imageInput.files[0];
-
-            if (!file) {
-                return;
-            }
-
-
-            if (
-                !file.type.startsWith("image/")
-            ) {
-
-                alert(
-                    "Please select a valid image file."
-                );
-
-                imageInput.value =
-                    "";
-
-                return;
-            }
-
-
-            const maxSize =
-                10 * 1024 * 1024;
-
-            if (file.size > maxSize) {
-
-                alert(
-                    "Image size must be less than 10 MB."
-                );
-
-                imageInput.value =
-                    "";
-
-                return;
-            }
-
-
-            selectedImage =
-                file;
-
-
-            const reader =
-                new FileReader();
-
-
-            reader.onload =
-                function (event) {
-
-                    if (previewImage) {
-
-                        previewImage.src =
-                            event.target.result;
-
-                    }
-
-
-                    if (imagePreview) {
-
-                        imagePreview.style.display =
-                            "block";
-
-                    }
-
-                };
-
-
-            reader.readAsDataURL(file);
-
-        }
-    );
-}
-
-
-// ==========================================
-// REMOVE IMAGE
-// ==========================================
-
-if (removeImageBtn) {
-
-    removeImageBtn.addEventListener(
-        "click",
-        function () {
-
-            clearSelectedImage();
-
-        }
-    );
-}
-
-
-// ==========================================
-// CLEAR IMAGE
-// ==========================================
-
-function clearSelectedImage() {
-
-    selectedImage =
-        null;
-
-
-    if (imageInput) {
-
-        imageInput.value =
-            "";
-
-    }
-
-
-    if (previewImage) {
-
-        previewImage.src =
-            "";
-
-    }
-
-
-    if (imagePreview) {
-
-        imagePreview.style.display =
-            "none";
-
-    }
 }
 
 
@@ -428,71 +359,34 @@ function clearSelectedImage() {
 // CREATE USER MESSAGE UI
 // ==========================================
 
-function createUserMessageUI(
-    content,
-    imageURL = null,
-    time = null
-) {
+function createUserMessageUI(content, time = null) {
 
-    const userMessage =
-        document.createElement("div");
+    const userMessage = document.createElement("div");
 
-    userMessage.className =
-        "message user";
+    userMessage.className = "message user";
 
+    userMessage.innerHTML = `
 
-    let userContent =
-        "";
+        <div class="message-content">
 
+            ${escapeHTML(content)}
 
-    if (content) {
+            ${
+                time
+                ? `
+                    <div class="message-time">
+                        ${escapeHTML(time)}
+                    </div>
+                `
+                : ""
+            }
 
-        userContent += `
+        </div>
 
-            <div class="message-content">
-
-                ${escapeHTML(content)}
-
-                ${
-                    time
-                    ? `
-                        <div class="message-time">
-                            ${escapeHTML(time)}
-                        </div>
-                    `
-                    : ""
-                }
-
-            </div>
-
-        `;
-
-    }
-
-
-    if (imageURL) {
-
-        userContent += `
-
-            <div class="uploaded-image">
-
-                <img
-                    src="${imageURL}"
-                    alt="Uploaded image"
-                >
-
-            </div>
-
-        `;
-
-    }
-
-
-    userMessage.innerHTML =
-        userContent;
-
+    `;
 
     return userMessage;
+
 }
 
 
@@ -506,12 +400,9 @@ function createAIMessageUI(
     time = null
 ) {
 
-    const aiMessage =
-        document.createElement("div");
+    const aiMessage = document.createElement("div");
 
-    aiMessage.className =
-        "message bot";
-
+    aiMessage.className = "message bot";
 
     aiMessage.innerHTML = `
 
@@ -572,16 +463,12 @@ function createAIMessageUI(
 
     `;
 
-
     if (messageIndex !== null) {
-
-        aiMessage.dataset.messageIndex =
-            messageIndex;
-
+        aiMessage.dataset.messageIndex = messageIndex;
     }
 
-
     return aiMessage;
+
 }
 
 
@@ -591,145 +478,70 @@ function createAIMessageUI(
 
 async function sendMessage() {
 
-    if (!input) {
-        return;
-    }
+    if (!input) return;
 
-    const message =
-        input.value.trim();
+    const message = input.value.trim();
 
-    const imageToSend =
-        selectedImage;
+    if (!message) return;
 
-
-    if (!message && !imageToSend) {
-        return;
-    }
-
-
-    const welcome =
-        document.querySelector(".welcome");
+    const welcome = document.querySelector(".welcome");
 
     if (welcome) {
         welcome.remove();
     }
 
+    // CREATE NEW CHAT IF NEEDED
 
     if (!currentChatId) {
 
-        let title =
-            message
-                ? message.substring(0, 30)
-                : "Image Chat";
-
+        let title = message.substring(0, 30);
 
         if (message.length > 30) {
             title += "...";
         }
 
-
         createNewChat(title);
 
     }
 
+    const currentChat = getCurrentChat();
 
-    const currentChat =
-        getCurrentChat();
+    if (!currentChat) return;
 
+    const messageTime = getMessageTime();
 
-    const messageTime =
-        getMessageTime();
+    // SHOW USER MESSAGE
 
-
-    let imageURL =
-        null;
-
-
-    if (imageToSend) {
-
-        imageURL =
-            URL.createObjectURL(
-                imageToSend
-            );
-
-    }
-
-
-    const userMessage =
-        createUserMessageUI(
-            message,
-            imageURL,
-            messageTime
-        );
-
+    const userMessage = createUserMessageUI(
+        message,
+        messageTime
+    );
 
     if (messages) {
-
-        messages.appendChild(
-            userMessage
-        );
-
+        messages.appendChild(userMessage);
     }
 
+    // SAVE USER MESSAGE
 
-    if (currentChat) {
+    currentChat.messages.push({
 
-        let historyContent =
-            message;
+        role: "user",
 
+        content: message,
 
-        if (imageToSend) {
+        time: messageTime
 
-            if (historyContent) {
+    });
 
-                historyContent +=
-                    " [Image uploaded]";
+    await saveChatHistory();
 
-            } else {
+    input.value = "";
 
-                historyContent =
-                    "[Image uploaded]";
-
-            }
-
-        }
-
-
-        currentChat.messages.push({
-
-            role:
-                "user",
-
-            content:
-                historyContent,
-
-            time:
-                messageTime
-
-        });
-
-
-        saveChatHistory();
-
-    }
-
-
-    input.value =
-        "";
-
-    clearSelectedImage();
-
-
-    // ======================================
     // AI LOADING
-    // ======================================
 
-    const aiMessage =
-        document.createElement("div");
+    const aiMessage = document.createElement("div");
 
-    aiMessage.className =
-        "message bot";
-
+    aiMessage.className = "message bot";
 
     aiMessage.innerHTML = `
 
@@ -746,11 +558,9 @@ async function sendMessage() {
                 </span>
 
                 <span class="typing-dots">
-
                     <span>●</span>
                     <span>●</span>
                     <span>●</span>
-
                 </span>
 
             </div>
@@ -759,80 +569,42 @@ async function sendMessage() {
 
     `;
 
-
     if (messages) {
 
-        messages.appendChild(
-            aiMessage
-        );
+        messages.appendChild(aiMessage);
 
-        messages.scrollTop =
-            messages.scrollHeight;
+        messages.scrollTop = messages.scrollHeight;
 
     }
 
+    // SEND REQUEST TO FLASK
 
     try {
 
-        const formData =
-            new FormData();
+        const formData = new FormData();
 
+        formData.append("message", message);
+
+        const contextMessages = currentChat.messages.slice(-20);
 
         formData.append(
-            "message",
-            message
+            "history",
+            JSON.stringify(contextMessages)
         );
 
-
-        if (imageToSend) {
-
-            formData.append(
-                "image",
-                imageToSend
-            );
-
-        }
-
-
-        if (currentChat) {
-
-            const contextMessages =
-                currentChat.messages.slice(
-                    -20
-                );
-
-
-            formData.append(
-                "history",
-                JSON.stringify(
-                    contextMessages
-                )
-            );
-
-        }
-
-
-        const response =
-            await fetch(
-                "/chat",
-                {
-                    method: "POST",
-                    body: formData
-                }
-            );
-
+        const response = await fetch("/chat", {
+            method: "POST",
+            body: formData,
+            credentials: "same-origin"
+        });
 
         if (!response.ok) {
 
-            let errorMessage =
-                "Server error";
-
+            let errorMessage = "Server error";
 
             try {
 
-                const errorData =
-                    await response.json();
-
+                const errorData = await response.json();
 
                 errorMessage =
                     errorData.reply ||
@@ -841,80 +613,48 @@ async function sendMessage() {
 
             } catch (e) {
 
-                errorMessage =
-                    "Server returned an error.";
+                errorMessage = "Server returned an error.";
 
             }
 
-
-            throw new Error(
-                errorMessage
-            );
+            throw new Error(errorMessage);
 
         }
 
+        const data = await response.json();
 
-        const data =
-            await response.json();
+        const aiReply = data.reply || "No response received.";
 
+        const aiTime = getMessageTime();
 
-        const aiReply =
-            data.reply ||
-            "No response received.";
-
-
-        const aiTime =
-            getMessageTime();
-
-
-        const newAIMessage =
-            createAIMessageUI(
-                aiReply,
-                currentChat
-                    ? currentChat.messages.length
-                    : null,
-                aiTime
-            );
-
-
-        aiMessage.replaceWith(
-            newAIMessage
+        const newAIMessage = createAIMessageUI(
+            aiReply,
+            currentChat.messages.length,
+            aiTime
         );
 
+        aiMessage.replaceWith(newAIMessage);
 
-        if (currentChat) {
+        // SAVE AI RESPONSE
 
-            currentChat.messages.push({
+        currentChat.messages.push({
 
-                role:
-                    "assistant",
+            role: "assistant",
 
-                content:
-                    aiReply,
+            content: aiReply,
 
-                time:
-                    aiTime
+            time: aiTime
 
-            });
+        });
 
-
-            saveChatHistory();
-
-        }
-
+        await saveChatHistory();
 
     } catch (error) {
 
-        console.error(
-            "NovaAI Error:",
-            error
-        );
-
+        console.error("NovaAI Error:", error);
 
         const errorText =
-            error.message ||
-            "Sorry, something went wrong.";
-
+            error.message || "Sorry, something went wrong.";
 
         aiMessage.innerHTML = `
 
@@ -925,9 +665,7 @@ async function sendMessage() {
             <div class="ai-message-wrapper">
 
                 <div class="message-content">
-
                     ${escapeHTML(errorText)}
-
                 </div>
 
                 <div class="message-actions">
@@ -949,13 +687,10 @@ async function sendMessage() {
 
     }
 
-
     if (messages) {
-
-        messages.scrollTop =
-            messages.scrollHeight;
-
+        messages.scrollTop = messages.scrollHeight;
     }
+
 }
 
 
@@ -965,91 +700,48 @@ async function sendMessage() {
 
 async function copyAIMessage(button) {
 
-    const wrapper =
-        button.closest(
-            ".ai-message-wrapper"
-        );
+    const wrapper = button.closest(".ai-message-wrapper");
 
+    if (!wrapper) return;
 
-    if (!wrapper) {
-        return;
-    }
+    const contentElement = wrapper.querySelector(".message-content");
 
+    if (!contentElement) return;
 
-    const contentElement =
-        wrapper.querySelector(
-            ".message-content"
-        );
+    const clonedContent = contentElement.cloneNode(true);
 
-
-    if (!contentElement) {
-        return;
-    }
-
-
-    const clonedContent =
-        contentElement.cloneNode(true);
-
-
-    const timeElement =
-        clonedContent.querySelector(
-            ".message-time"
-        );
-
+    const timeElement = clonedContent.querySelector(".message-time");
 
     if (timeElement) {
         timeElement.remove();
     }
 
-
-    const text =
-        clonedContent.textContent.trim();
-
+    const text = clonedContent.textContent.trim();
 
     try {
 
-        await navigator.clipboard.writeText(
-            text
-        );
+        await navigator.clipboard.writeText(text);
 
+        const oldText = button.textContent;
 
-        const oldText =
-            button.textContent;
+        button.textContent = "✓";
+        button.title = "Copied";
 
+        setTimeout(function () {
 
-        button.textContent =
-            "✓";
+            button.textContent = oldText;
+            button.title = "Copy";
 
-        button.title =
-            "Copied";
-
-
-        setTimeout(
-            function () {
-
-                button.textContent =
-                    oldText;
-
-                button.title =
-                    "Copy";
-
-            },
-            1500
-        );
-
+        }, 1500);
 
     } catch (error) {
 
-        console.error(
-            "Copy failed:",
-            error
-        );
+        console.error("Copy failed:", error);
 
-        alert(
-            "Unable to copy this message."
-        );
+        alert("Unable to copy this message.");
 
     }
+
 }
 
 
@@ -1057,22 +749,13 @@ async function copyAIMessage(button) {
 // DELETE MESSAGE
 // ==========================================
 
-function deleteMessage(button) {
+async function deleteMessage(button) {
 
-    const messageElement =
-        button.closest(
-            ".message"
-        );
+    const messageElement = button.closest(".message");
 
+    if (!messageElement) return;
 
-    if (!messageElement) {
-        return;
-    }
-
-
-    const currentChat =
-        getCurrentChat();
-
+    const currentChat = getCurrentChat();
 
     if (!currentChat) {
 
@@ -1082,161 +765,91 @@ function deleteMessage(button) {
 
     }
 
+    const botElements = Array.from(
+        messages.querySelectorAll(".message.bot")
+    );
 
-    const botElements =
-        Array.from(
-            messages.querySelectorAll(
-                ".message.bot"
-            )
-        );
-
-
-    const botPosition =
-        botElements.indexOf(
-            messageElement
-        );
-
+    const botPosition = botElements.indexOf(messageElement);
 
     if (
-        messageElement.classList.contains(
-            "bot"
-        ) &&
+        messageElement.classList.contains("bot") &&
         botPosition !== -1
     ) {
 
-        const assistantMessages =
-            currentChat.messages.filter(
-                item =>
-                    item.role === "assistant"
-            );
+        const assistantMessages = currentChat.messages.filter(
+            item => item.role === "assistant"
+        );
 
-
-        const targetAssistant =
-            assistantMessages[
-                botPosition
-            ];
-
+        const targetAssistant = assistantMessages[botPosition];
 
         if (targetAssistant) {
 
-            const historyIndex =
-                currentChat.messages.indexOf(
-                    targetAssistant
-                );
-
+            const historyIndex = currentChat.messages.indexOf(
+                targetAssistant
+            );
 
             if (historyIndex !== -1) {
-
-                currentChat.messages.splice(
-                    historyIndex,
-                    1
-                );
-
+                currentChat.messages.splice(historyIndex, 1);
             }
 
         }
 
     }
 
-
     messageElement.remove();
 
-    saveChatHistory();
+    await saveChatHistory();
+
 }
 
 
 // ==========================================
 // REGENERATE AI MESSAGE
 // ==========================================
-// ==========================================
-// REGENERATE AI MESSAGE
-// ==========================================
 
 async function regenerateMessage(button) {
 
-    const aiMessageElement =
-        button.closest(
-            ".message.bot"
-        );
+    const aiMessageElement = button.closest(".message.bot");
 
+    if (!aiMessageElement) return;
 
-    if (!aiMessageElement) {
-        return;
-    }
+    const currentChat = getCurrentChat();
 
+    if (!currentChat) return;
 
-    const currentChat =
-        getCurrentChat();
+    const botElements = Array.from(
+        messages.querySelectorAll(".message.bot")
+    );
 
+    const botPosition = botElements.indexOf(aiMessageElement);
 
-    if (!currentChat) {
-        return;
-    }
+    const assistantMessages = currentChat.messages.filter(
+        item => item.role === "assistant"
+    );
 
+    const oldAssistantMessage = assistantMessages[botPosition];
 
-    const botElements =
-        Array.from(
-            messages.querySelectorAll(
-                ".message.bot"
-            )
-        );
+    if (!oldAssistantMessage) return;
 
+    const assistantHistoryIndex = currentChat.messages.indexOf(
+        oldAssistantMessage
+    );
 
-    const botPosition =
-        botElements.indexOf(
-            aiMessageElement
-        );
+    if (assistantHistoryIndex === -1) return;
 
+    // FIND ORIGINAL USER MESSAGE
 
-    const assistantMessages =
-        currentChat.messages.filter(
-            item =>
-                item.role === "assistant"
-        );
-
-
-    const oldAssistantMessage =
-        assistantMessages[
-            botPosition
-        ];
-
-
-    if (!oldAssistantMessage) {
-        return;
-    }
-
-
-    const assistantHistoryIndex =
-        currentChat.messages.indexOf(
-            oldAssistantMessage
-        );
-
-
-    if (
-        assistantHistoryIndex === -1
-    ) {
-        return;
-    }
-
-
-    let userMessage =
-        null;
-
+    let userMessage = null;
 
     for (
-        let i =
-            assistantHistoryIndex - 1;
+        let i = assistantHistoryIndex - 1;
         i >= 0;
         i--
     ) {
 
-        if (
-            currentChat.messages[i].role ===
-            "user"
-        ) {
+        if (currentChat.messages[i].role === "user") {
 
-            userMessage =
-                currentChat.messages[i];
+            userMessage = currentChat.messages[i];
 
             break;
 
@@ -1244,48 +857,19 @@ async function regenerateMessage(button) {
 
     }
 
-
     if (!userMessage) {
 
-        alert(
-            "Original user message not found."
-        );
+        alert("Original user message not found.");
 
         return;
 
     }
 
+    const messageText = userMessage.content.trim();
 
-    // ======================================
-    // EXTRACT USER MESSAGE
-    // ======================================
-
-    let messageText =
-        userMessage.content;
-
-
-    messageText =
-        messageText
-            .replace(
-                " [Image uploaded]",
-                ""
-            )
-            .replace(
-                "[Image uploaded]",
-                ""
-            )
-            .trim();
-
-
-    // ======================================
-    // SHOW REGENERATING
-    // ======================================
-
-    const wrapper =
-        aiMessageElement.querySelector(
-            ".ai-message-wrapper"
-        );
-
+    const wrapper = aiMessageElement.querySelector(
+        ".ai-message-wrapper"
+    );
 
     if (wrapper) {
 
@@ -1298,11 +882,9 @@ async function regenerateMessage(button) {
                 </span>
 
                 <span class="typing-dots">
-
                     <span>●</span>
                     <span>●</span>
                     <span>●</span>
-
                 </span>
 
             </div>
@@ -1311,75 +893,37 @@ async function regenerateMessage(button) {
 
     }
 
-
-    // ======================================
-    // DISABLE BUTTON
-    // ======================================
-
-    button.disabled =
-        true;
-
+    button.disabled = true;
 
     try {
 
-        const formData =
-            new FormData();
+        const formData = new FormData();
 
+        formData.append("message", messageText);
 
-        formData.append(
-            "message",
-            messageText
+        const historyBeforeAnswer = currentChat.messages.slice(
+            0,
+            assistantHistoryIndex
         );
-
-
-        // ==================================
-        // OLD RESPONSE REMOVE FROM CONTEXT
-        // ==================================
-
-        const historyBeforeAnswer =
-            currentChat.messages.slice(
-                0,
-                assistantHistoryIndex
-            );
-
 
         formData.append(
             "history",
-            JSON.stringify(
-                historyBeforeAnswer.slice(-20)
-            )
+            JSON.stringify(historyBeforeAnswer.slice(-20))
         );
 
-
-        // ==================================
-        // SEND REQUEST TO FLASK
-        // ==================================
-
-        const response =
-            await fetch(
-                "/chat",
-                {
-                    method: "POST",
-                    body: formData
-                }
-            );
-
-
-        // ==================================
-        // CHECK RESPONSE
-        // ==================================
+        const response = await fetch("/chat", {
+            method: "POST",
+            body: formData,
+            credentials: "same-origin"
+        });
 
         if (!response.ok) {
 
-            let errorMessage =
-                "Unable to regenerate response.";
-
+            let errorMessage = "Unable to regenerate response.";
 
             try {
 
-                const errorData =
-                    await response.json();
-
+                const errorData = await response.json();
 
                 errorMessage =
                     errorData.reply ||
@@ -1387,91 +931,42 @@ async function regenerateMessage(button) {
                     errorMessage;
 
             } catch (e) {
-
-                // Default error remains
-
+                // Keep default error.
             }
 
-
-            throw new Error(
-                errorMessage
-            );
+            throw new Error(errorMessage);
 
         }
 
+        const data = await response.json();
 
-        // ==================================
-        // GET NEW RESPONSE
-        // ==================================
+        const newReply = data.reply || "No response received.";
 
-        const data =
-            await response.json();
+        const newTime = getMessageTime();
 
+        currentChat.messages[assistantHistoryIndex] = {
 
-        const newReply =
-            data.reply ||
-            "No response received.";
+            role: "assistant",
 
+            content: newReply,
 
-        const newTime =
-            getMessageTime();
-
-
-        // ==================================
-        // UPDATE CHAT HISTORY
-        // ==================================
-
-        currentChat.messages[
-            assistantHistoryIndex
-        ] = {
-
-            role:
-                "assistant",
-
-            content:
-                newReply,
-
-            time:
-                newTime
+            time: newTime
 
         };
 
+        await saveChatHistory();
 
-        saveChatHistory();
-
-
-        // ==================================
-        // CREATE NEW AI MESSAGE
-        // ==================================
-
-        const newAIMessage =
-            createAIMessageUI(
-                newReply,
-                assistantHistoryIndex,
-                newTime
-            );
-
-
-        // ==================================
-        // REPLACE OLD MESSAGE
-        // ==================================
-
-        aiMessageElement.replaceWith(
-            newAIMessage
+        const newAIMessage = createAIMessageUI(
+            newReply,
+            assistantHistoryIndex,
+            newTime
         );
 
+        aiMessageElement.replaceWith(newAIMessage);
 
     } catch (error) {
 
-        console.error(
-            "Regenerate Error:",
-            error
-        );
-
-
-        // ==================================
-        // SHOW ERROR
-        // ==================================
+        console.error("Regenerate Error:", error);
 
         if (wrapper) {
 
@@ -1486,7 +981,6 @@ async function regenerateMessage(button) {
 
                 </div>
 
-
                 <div class="message-actions">
 
                     <button
@@ -1497,7 +991,6 @@ async function regenerateMessage(button) {
                     >
                         🔄
                     </button>
-
 
                     <button
                         class="message-action delete-action"
@@ -1516,17 +1009,10 @@ async function regenerateMessage(button) {
 
     }
 
-
-    // ======================================
-    // SCROLL
-    // ======================================
-
     if (messages) {
-
-        messages.scrollTop =
-            messages.scrollHeight;
-
+        messages.scrollTop = messages.scrollHeight;
     }
+
 }
 
 
@@ -1536,89 +1022,44 @@ async function regenerateMessage(button) {
 
 function loadChat(chatId) {
 
-    const chat =
-        chatHistory.find(
-            item =>
-                item.id === chatId
-        );
-
-
-    if (!chat) {
-        return;
-    }
-
-
-    currentChatId =
-        chatId;
-
-
-    messages.innerHTML =
-        "";
-
-
-    // ======================================
-    // LOAD SAVED MESSAGES
-    // ======================================
-
-    chat.messages.forEach(
-        (message, index) => {
-
-            const messageTime =
-                message.time ||
-                "";
-
-
-            // ==================================
-            // USER MESSAGE
-            // ==================================
-
-            if (
-                message.role ===
-                "user"
-            ) {
-
-                const userMessage =
-                    createUserMessageUI(
-                        message.content,
-                        null,
-                        messageTime
-                    );
-
-
-                messages.appendChild(
-                    userMessage
-                );
-
-            }
-
-
-            // ==================================
-            // AI MESSAGE
-            // ==================================
-
-            else {
-
-                const aiMessage =
-                    createAIMessageUI(
-                        message.content,
-                        index,
-                        messageTime
-                    );
-
-
-                messages.appendChild(
-                    aiMessage
-                );
-
-            }
-
-        }
+    const chat = chatHistory.find(
+        item => String(item.id) === String(chatId)
     );
 
+    if (!chat) return;
 
-    // ======================================
-    // REFRESH CHAT LIST
-    // ======================================
+    currentChatId = chat.id;
+
+    messages.innerHTML = "";
+
+    chat.messages.forEach((message, index) => {
+
+        const messageTime = message.time || "";
+
+        if (message.role === "user") {
+
+            const userMessage = createUserMessageUI(
+                message.content,
+                messageTime
+            );
+
+            messages.appendChild(userMessage);
+
+        }
+
+        else if (message.role === "assistant") {
+
+            const aiMessage = createAIMessageUI(
+                message.content,
+                index,
+                messageTime
+            );
+
+            messages.appendChild(aiMessage);
+
+        }
+
+    });
 
     displayChatHistory(
         chatSearchInput
@@ -1626,9 +1067,8 @@ function loadChat(chatId) {
             : ""
     );
 
+    messages.scrollTop = messages.scrollHeight;
 
-    messages.scrollTop =
-        messages.scrollHeight;
 }
 
 
@@ -1638,9 +1078,7 @@ function loadChat(chatId) {
 
 function newChat() {
 
-    currentChatId =
-        null;
-
+    currentChatId = null;
 
     messages.innerHTML = `
 
@@ -1650,17 +1088,14 @@ function newChat() {
                 ✦
             </div>
 
-
             <h1>
                 How can I help you today?
             </h1>
-
 
             <p>
                 Ask NovaAI anything.
                 You can start a conversation below.
             </p>
-
 
             <div class="suggestions">
 
@@ -1670,13 +1105,11 @@ function newChat() {
                     Explain Java
                 </button>
 
-
                 <button
                     onclick="useSuggestion('Give me a Python project idea')"
                 >
                     Python Project
                 </button>
-
 
                 <button
                     onclick="useSuggestion('Help me learn DSA')"
@@ -1690,22 +1123,16 @@ function newChat() {
 
     `;
 
-
-    input.value =
-        "";
-
+    input.value = "";
 
     input.focus();
-
-
-    clearSelectedImage();
-
 
     displayChatHistory(
         chatSearchInput
             ? chatSearchInput.value
             : ""
     );
+
 }
 
 
@@ -1715,14 +1142,12 @@ function newChat() {
 
 function useSuggestion(text) {
 
-    input.value =
-        text;
-
+    input.value = text;
 
     input.focus();
 
-
     sendMessage();
+
 }
 
 
@@ -1742,6 +1167,7 @@ function handleKey(event) {
         sendMessage();
 
     }
+
 }
 
 
@@ -1751,17 +1177,12 @@ function handleKey(event) {
 
 function escapeHTML(text) {
 
-    const div =
-        document.createElement(
-            "div"
-        );
+    const div = document.createElement("div");
 
-
-    div.textContent =
-        text;
-
+    div.textContent = String(text ?? "");
 
     return div.innerHTML;
+
 }
 
 
@@ -1771,4 +1192,4 @@ function escapeHTML(text) {
 
 createChatSearch();
 
-displayChatHistory();
+loadChatHistoryFromServer();
