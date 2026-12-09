@@ -1,4 +1,4 @@
-/* ================================
+/* /* ================================
 NOVAAI - PREMIUM CHAT UI
 ================================ */
 
@@ -3306,4 +3306,944 @@ END OF NOVAAI CSS
         animation: none !important;
     }
 
+}
+
+/* FIX: NovaAI mobile sidebar and chat layout */
+
+/* ================================
+   NOVAAI - FINAL MOBILE LAYOUT
+================================ */
+
+.mobile-menu-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    color: #ffffff !important;
+    background: #17233a !important;
+    border: 1px solid #334155 !important;
+    border-radius: 10px !important;
+    font-size: 24px !important;
+    cursor: pointer;
+    position: relative;
+    z-index: 100001;
+}
+
+@media (max-width: 700px) {
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+    }
+
+    .app {
+        display: flex !important;
+        width: 100% !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+
+    .app > .sidebar {
+        display: none !important;
+    }
+
+    .app > .main {
+        display: flex !important;
+        flex: 1 1 0 !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+
+    .app > .main > .topbar {
+        display: flex !important;
+        flex: 0 0 62px !important;
+        width: 100% !important;
+        height: 62px !important;
+        min-height: 62px !important;
+        padding: 0 12px !important;
+        gap: 10px !important;
+        justify-content: flex-start !important;
+    }
+
+    .app > .main > .topbar > div:first-of-type {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .app > .main > .topbar .status {
+        flex-shrink: 0;
+        font-size: 11px;
+    }
+
+    .app > .main > .messages {
+        display: flex !important;
+        flex: 1 1 0 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        padding: 20px 12px !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .app > .main > .messages > .welcome {
+        margin: 35px auto !important;
+        flex-shrink: 0;
+    }
+
+    .app > .main > .input-area {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 10px 10px max(12px, env(safe-area-inset-bottom)) !important;
+    }
+
+    .app > .main .input-box {
+        width: 100% !important;
+        min-width: 0 !important;
+        gap: 5px !important;
+    }
+
+    /* Sidebar opens when ☰ is tapped */
+    .app.mobile-menu-open > .sidebar {
+        display: flex !important;
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: 280px !important;
+        max-width: 85vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        padding: 20px !important;
+        overflow-y: auto !important;
+        background: #111827 !important;
+        z-index: 100000 !important;
+        box-shadow: 8px 0 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .app.mobile-menu-open > .sidebar .sidebar-title {
+        display: block !important;
+    }
+
+    .app.mobile-menu-open > .sidebar .chat-list {
+        display: block !important;
+        flex: 1 1 auto !important;
+        min-height: 60px;
+    }
+
+    .app.mobile-menu-open > .sidebar .sidebar-option {
+        display: flex !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+    }
+
+    .app.mobile-menu-open > .sidebar .sidebar-option span {
+        display: inline !important;
+    }
+}
+
+/* FIX: Mobile login page scrolling */
+@media (max-width: 700px) {
+    html,
+    body {
+        height: auto !important;
+        min-height: 100% !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+
+    body {
+        overflow-y: auto !important;
+    }
+
+    .auth-page {
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+
+        width: 100% !important;
+        height: auto !important;
+        min-height: 100vh !important;
+        min-height: 100dvh !important;
+
+        padding: 90px 15px 35px !important;
+
+        overflow-x: hidden !important;
+        overflow-y: visible !important;
+    }
+
+    .auth-card {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        max-width: 440px !important;
+        margin: 0 auto !important;
+    }
+}
+/* =====================================
+   NOVAAI — CLEAN MOBILE LAYOUT
+===================================== */
+
+.mobile-menu-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Mobile chat page */
+@media (max-width: 700px) {
+    html,
+    body {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Chat app stays within the screen */
+    body:has(.app:not(.auth-page)) {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .app {
+        display: flex !important;
+        flex-direction: row !important;
+        width: 100% !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+
+    .app > .sidebar {
+        display: none !important;
+    }
+
+    .app > .main {
+        display: flex !important;
+        flex: 1 1 0 !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        height: 100% !important;
+        overflow: hidden !important;
+    }
+
+    .app > .main > .topbar {
+        display: flex !important;
+        flex: 0 0 62px !important;
+        height: 62px !important;
+        min-height: 62px !important;
+        padding: 0 12px !important;
+        gap: 10px !important;
+    }
+
+    .app > .main > .messages {
+        display: flex !important;
+        flex: 1 1 0 !important;
+        flex-direction: column;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        padding: 16px 12px !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+    }
+
+    .app > .main > .input-area {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        padding: 10px 10px
+            max(12px, env(safe-area-inset-bottom)) !important;
+    }
+
+    .app > .main .input-box {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    /* Mobile sidebar drawer */
+    .app.mobile-menu-open > .sidebar {
+        display: flex !important;
+        flex-direction: column !important;
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        width: 280px !important;
+        max-width: 85vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        overflow-y: auto !important;
+        padding: 20px !important;
+        background: #111827 !important;
+        z-index: 100000 !important;
+        box-shadow: 8px 0 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .app.mobile-menu-open > .sidebar .sidebar-title {
+        display: block !important;
+    }
+
+    .app.mobile-menu-open > .sidebar .chat-list {
+        display: block !important;
+        flex: 1 1 auto !important;
+        min-height: 60px;
+    }
+
+    .app.mobile-menu-open > .sidebar .sidebar-option {
+        display: flex !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+    }
+
+    .app.mobile-menu-open > .sidebar .sidebar-option span {
+        display: inline !important;
+    }
+
+    /* Login page scrolls independently */
+    .auth-page {
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+        width: 100% !important;
+        min-height: 100vh !important;
+        min-height: 100dvh !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 90px 15px 35px !important;
+    }
+
+    .auth-card {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        max-width: 440px !important;
+        margin: 0 auto !important;
+    }
+
+    /* Enable document scrolling only on login pages */
+    html:has(.auth-page),
+    body:has(.auth-page) {
+        height: auto !important;
+        min-height: 100% !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+}/* FIX: Login page full scrolling */
+@media (max-width: 900px) {
+    body.auth-body {
+        height: auto !important;
+        min-height: 100vh !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+
+    body.auth-body .auth-page {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        height: auto !important;
+        min-height: 100vh !important;
+        overflow: visible !important;
+        padding-bottom: 40px !important;
+    }
+
+    body.auth-body .auth-brand,
+    body.auth-body .auth-card {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        max-width: 520px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    body.auth-body .auth-card {
+        justify-self: auto !important;
+    }
+
+    body.auth-body .ai-background {
+        position: fixed !important;
+        pointer-events: none !important;
+    }
+}
+
+.welcome {
+    animation: welcomeFadeIn 0.7s ease-out both;
+}
+
+@keyframes welcomeFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.welcome .nova-icon {
+    animation: novaIconFloat 2.5s ease-in-out infinite;
+}
+
+@keyframes novaIconFloat {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-5px) scale(1.05);
+    }
+}
+.message {
+    animation: messageSlideIn 0.3s ease-out both;
+}
+
+@keyframes messageSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.message-content {
+    display: table;
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 9px 13px;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    border-radius: 14px;
+} 
+
+
+
+/* ==========================================
+   NOVAAI — PREMIUM ELECTRIC BLUE THEME
+   Dashboard only — existing features preserved
+========================================== */
+
+body:not(.light-mode) .app {
+    background: #071225;
+}
+
+/* SIDEBAR — BLUE EDGE GLOW */
+body:not(.light-mode) .app > .sidebar {
+    background: linear-gradient(
+        180deg,
+        #0b1930 0%,
+        #081326 100%
+    );
+
+    border-right: 1px solid rgba(59, 130, 246, 0.48);
+
+    box-shadow:
+        5px 0 28px rgba(0, 110, 255, 0.10),
+        inset -1px 0 0 rgba(70, 160, 255, 0.14);
+}
+
+/* MAIN PANEL — DARK BLUE AMBIENCE */
+body:not(.light-mode) .app > .main {
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(20, 95, 190, 0.13),
+            transparent 55%
+        ),
+        #071225;
+
+    box-shadow:
+        inset 0 0 0 1px rgba(52, 130, 255, 0.30),
+        inset 0 0 32px rgba(0, 110, 255, 0.06);
+
+    animation: novaPanelGlow 6s ease-in-out infinite;
+}
+
+/* TOP BAR */
+body:not(.light-mode) .app > .main > .topbar {
+    background: rgba(10, 24, 45, 0.96);
+    border-bottom-color: rgba(57, 133, 255, 0.30);
+}
+
+/* NEW CHAT BUTTON */
+body:not(.light-mode) .app .new-chat {
+    border-color: rgba(59, 130, 246, 0.35);
+    transition: 0.3s ease;
+}
+
+body:not(.light-mode) .app .new-chat:hover {
+    border-color: rgba(96, 165, 250, 0.75);
+    box-shadow: 0 0 16px rgba(37, 99, 235, 0.20);
+}
+
+/* SUGGESTION CARDS */
+body:not(.light-mode) .app .suggestions button {
+    border-color: rgba(59, 130, 246, 0.35);
+    transition: 0.3s ease;
+}
+
+body:not(.light-mode) .app .suggestions button:hover {
+    border-color: #60a5fa;
+    box-shadow: 0 0 16px rgba(37, 99, 235, 0.20);
+    transform: translateY(-2px);
+}
+
+/* CHAT INPUT — NEON BLUE BORDER */
+body:not(.light-mode) .app .input-box {
+    background: linear-gradient(
+        145deg,
+        #101f38,
+        #0b172b
+    );
+
+    border: 1px solid rgba(59, 130, 246, 0.55);
+
+    box-shadow:
+        0 0 16px rgba(37, 99, 235, 0.10),
+        inset 0 0 14px rgba(37, 99, 235, 0.05);
+
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+/* INPUT FOCUS — BLUE LIGHT ALL AROUND */
+body:not(.light-mode) .app .input-box:focus-within {
+    border-color: #60a5fa;
+
+    box-shadow:
+        0 0 0 1px rgba(96, 165, 250, 0.30),
+        0 0 18px rgba(37, 99, 235, 0.32),
+        0 0 38px rgba(37, 99, 235, 0.15),
+        inset 0 0 14px rgba(37, 99, 235, 0.08);
+}
+
+/* SEND BUTTON */
+body:not(.light-mode) .app .send-btn {
+    background: linear-gradient(
+        135deg,
+        #2563eb,
+        #0ea5e9
+    );
+
+    box-shadow: 0 0 14px rgba(37, 99, 235, 0.28);
+    transition: 0.3s ease;
+}
+
+body:not(.light-mode) .app .send-btn:hover {
+    box-shadow:
+        0 0 18px rgba(59, 130, 246, 0.55),
+        0 0 34px rgba(37, 99, 235, 0.25);
+
+    transform: translateY(-1px);
+}
+
+/* NOVAAI WELCOME ICON */
+body:not(.light-mode) .app .nova-icon {
+    background: linear-gradient(
+        135deg,
+        #102d57,
+        #124c8c
+    );
+
+    border: 1px solid rgba(96, 165, 250, 0.55);
+
+    box-shadow:
+        0 0 18px rgba(37, 99, 235, 0.28),
+        0 0 42px rgba(37, 99, 235, 0.14);
+}
+
+/* SIDEBAR OPTIONS */
+body:not(.light-mode) .app .sidebar-option:hover,
+body:not(.light-mode) .app .chat-history-item:hover {
+    border-color: rgba(96, 165, 250, 0.55);
+    box-shadow: 0 0 14px rgba(37, 99, 235, 0.14);
+}
+
+/* BOT MESSAGE */
+body:not(.light-mode) .app .message.bot .message-content {
+    border-color: rgba(59, 130, 246, 0.35);
+}
+
+/* SUBTLE PANEL GLOW ANIMATION */
+@keyframes novaPanelGlow {
+    0%, 100% {
+        box-shadow:
+            inset 0 0 0 1px rgba(52, 130, 255, 0.22),
+            inset 0 0 25px rgba(0, 110, 255, 0.04);
+    }
+
+    50% {
+        box-shadow:
+            inset 0 0 0 1px rgba(52, 150, 255, 0.42),
+            inset 0 0 32px rgba(0, 110, 255, 0.09);
+    }
+}
+
+/* ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+    body:not(.light-mode) .app > .main {
+        animation: none;
+    }
+}
+
+
+
+/* ==========================================
+   NOVAAI — PREMIUM ANIMATION PACK
+========================================== */
+
+/* 1. MOVING BLUE BORDER LIGHT */
+body:not(.light-mode) .app > .main {
+    position: relative;
+    isolation: isolate;
+}
+
+body:not(.light-mode) .app > .main::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+        120deg,
+        transparent 5%,
+        #2563eb 25%,
+        #38bdf8 45%,
+        transparent 60%,
+        #2563eb 80%,
+        transparent 95%
+    );
+    background-size: 250% 250%;
+    animation: novaBorderFlow 7s linear infinite;
+    pointer-events: none;
+    z-index: 5;
+
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+}
+
+@keyframes novaBorderFlow {
+    0% {
+        background-position: 0% 50%;
+    }
+    100% {
+        background-position: 250% 50%;
+    }
+}
+
+/* 2. INPUT NEON BREATHING ANIMATION */
+body:not(.light-mode) .app .input-box {
+    animation: novaInputGlow 3s ease-in-out infinite;
+}
+
+body:not(.light-mode) .app .input-box:focus-within {
+    animation: novaInputFocus 1.8s ease-in-out infinite;
+}
+
+@keyframes novaInputGlow {
+    0%, 100% {
+        box-shadow:
+            0 0 10px rgba(37, 99, 235, 0.10),
+            inset 0 0 10px rgba(37, 99, 235, 0.03);
+    }
+
+    50% {
+        box-shadow:
+            0 0 19px rgba(37, 99, 235, 0.25),
+            0 0 30px rgba(14, 165, 233, 0.10),
+            inset 0 0 13px rgba(37, 99, 235, 0.08);
+    }
+}
+
+@keyframes novaInputFocus {
+    0%, 100% {
+        box-shadow:
+            0 0 12px rgba(37, 99, 235, 0.30),
+            0 0 25px rgba(14, 165, 233, 0.12);
+    }
+
+    50% {
+        box-shadow:
+            0 0 22px rgba(37, 99, 235, 0.50),
+            0 0 42px rgba(14, 165, 233, 0.22);
+    }
+}
+
+/* 3. NOVAAI LOGO PULSE */
+body:not(.light-mode) .app .nova-icon {
+    animation: novaLogoPulse 3s ease-in-out infinite;
+}
+
+@keyframes novaLogoPulse {
+    0%, 100% {
+        box-shadow:
+            0 0 12px rgba(37, 99, 235, 0.25),
+            0 0 25px rgba(37, 99, 235, 0.10);
+        transform: scale(1);
+    }
+
+    50% {
+        box-shadow:
+            0 0 22px rgba(37, 99, 235, 0.50),
+            0 0 42px rgba(14, 165, 233, 0.22);
+        transform: scale(1.04);
+    }
+}
+
+/* 4. BUTTON HOVER ANIMATIONS */
+body:not(.light-mode) .app .new-chat,
+body:not(.light-mode) .app .suggestions button,
+body:not(.light-mode) .app .send-btn,
+body:not(.light-mode) .app .sidebar-option {
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+body:not(.light-mode) .app .new-chat:hover,
+body:not(.light-mode) .app .suggestions button:hover,
+body:not(.light-mode) .app .sidebar-option:hover {
+    transform: translateY(-3px);
+}
+
+/* 5. WELCOME SCREEN ENTRY */
+body:not(.light-mode) .app .welcome {
+    animation: novaWelcomeEnter 0.8s ease both;
+}
+
+@keyframes novaWelcomeEnter {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+        filter: blur(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+/* 6. SEND BUTTON LIGHT EFFECT */
+body:not(.light-mode) .app .send-btn:hover {
+    transform: scale(1.07);
+}
+
+/* 7. REDUCED MOTION SUPPORT */
+@media (prefers-reduced-motion: reduce) {
+    body:not(.light-mode) .app > .main::before,
+    body:not(.light-mode) .app .input-box,
+    body:not(.light-mode) .app .nova-icon,
+    body:not(.light-mode) .app .welcome {
+        animation: none !important;
+    }
+}
+
+/* ==========================================
+   NOVAAI — PREMIUM CHAT MESSAGE DESIGN
+========================================== */
+
+/* CHAT MESSAGE AREA */
+body:not(.light-mode) .app .messages {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+/* COMMON MESSAGE ANIMATION */
+body:not(.light-mode) .app .message {
+    display: flex;
+    width: 100%;
+    margin: 8px 0;
+    animation: novaMessageEnter 0.45s ease both;
+}
+
+/* USER MESSAGE — RIGHT SIDE */
+body:not(.light-mode) .app .message.user {
+    justify-content: flex-end;
+}
+
+/* AI MESSAGE — LEFT SIDE */
+body:not(.light-mode) .app .message.bot {
+    justify-content: flex-start;
+}
+
+/* COMMON MESSAGE BUBBLE */
+body:not(.light-mode) .app .message-content {
+    padding: 13px 17px;
+    border-radius: 18px;
+    max-width: min(75%, 680px);
+    width: fit-content;
+    line-height: 1.65;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+/* USER BUBBLE */
+body:not(.light-mode) .app .message.user .message-content {
+    background: linear-gradient(
+        135deg,
+        #164e9a,
+        #1265b9
+    );
+
+    color: #ffffff;
+    border: 1px solid rgba(96, 165, 250, 0.65);
+
+    border-radius: 18px 18px 5px 18px;
+
+    box-shadow:
+        0 4px 18px rgba(37, 99, 235, 0.18),
+        0 0 12px rgba(37, 99, 235, 0.10);
+}
+
+/* USER BUBBLE HOVER */
+body:not(.light-mode) .app .message.user .message-content:hover {
+    box-shadow:
+        0 5px 22px rgba(37, 99, 235, 0.30),
+        0 0 18px rgba(59, 130, 246, 0.20);
+}
+
+/* NOVAAI BUBBLE */
+body:not(.light-mode) .app .message.bot .message-content {
+    background: linear-gradient(
+        145deg,
+        #101f38,
+        #0b172b
+    );
+
+    color: #e5edff;
+    border: 1px solid rgba(59, 130, 246, 0.42);
+
+    border-radius: 5px 18px 18px 18px;
+
+    box-shadow:
+        0 4px 18px rgba(0, 0, 0, 0.18),
+        0 0 12px rgba(37, 99, 235, 0.08);
+}
+
+/* AI BUBBLE HOVER */
+body:not(.light-mode) .app .message.bot .message-content:hover {
+    border-color: rgba(96, 165, 250, 0.75);
+
+    box-shadow:
+        0 5px 22px rgba(37, 99, 235, 0.16),
+        0 0 18px rgba(59, 130, 246, 0.12);
+}
+
+/* MESSAGE ENTRY ANIMATION */
+@keyframes novaMessageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+        filter: blur(3px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 600px) {
+    body:not(.light-mode) .app .message-content {
+        max-width: 88%;
+        font-size: 14px;
+        padding: 11px 14px;
+    }
+
+    body:not(.light-mode) .app .messages {
+        gap: 16px;
+    }
+}
+
+/* LIGHT MODE — KEEP EXISTING COLORS */
+body.light-mode .app .message-content {
+    max-width: min(75%, 680px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body:not(.light-mode) .app .message {
+        animation: none;
+    }
+}
+/* ==========================================
+   NOVAAI - FIX AI & USER MESSAGE ALIGNMENT
+========================================== */
+
+/* Messages container */
+.messages {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100%;
+}
+
+/* Common message row */
+.message {
+    width: 100% !important;
+    max-width: 850px !important;
+    margin: 0 auto 20px !important;
+    display: flex !important;
+    align-self: stretch !important;
+    flex: 0 0 auto;
+}
+
+/* AI message - LEFT SIDE */
+.message.bot {
+    justify-content: flex-start !important;
+}
+
+/* User message - RIGHT SIDE */
+.message.user {
+    justify-content: flex-end !important;
+}
+
+/* Message bubble */
+.message-content {
+    width: fit-content !important;
+    max-width: min(75%, 680px) !important;
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+    .message {
+        max-width: 100% !important;
+    }
+
+    .message-content {
+        max-width: 88% !important;
+    }
 }
