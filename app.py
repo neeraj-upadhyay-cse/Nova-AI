@@ -65,7 +65,7 @@ MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "novaai")
 
 OLLAMA_URL = os.getenv(
     "OLLAMA_URL",
-    "http://127.0.0.1:11434/api/chat"
+   "https://ollama.com/api/chat"
 )
 
 OLLAMA_MODEL = os.getenv(
@@ -74,28 +74,38 @@ OLLAMA_MODEL = os.getenv(
 )
 
 
+
 # ==========================================
-# MYSQL CONNECTION FUNCTION
+# MYSQL CONNECTION FUNCTION - TIDB CLOUD
 # ==========================================
 
 def get_db_connection():
     try:
+        ca_file = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "tidb-ca.pem"
+        )
+
         connection = mysql.connector.connect(
             host=MYSQL_HOST,
             port=MYSQL_PORT,
             user=MYSQL_USER,
             password=MYSQL_PASSWORD,
             database=MYSQL_DATABASE,
-            connection_timeout=5
+            connection_timeout=15,
+            ssl_ca=ca_file,
+            ssl_verify_cert=True,
+            ssl_verify_identity=True
         )
 
         if connection.is_connected():
+            print("TIDB CLOUD DATABASE CONNECTED SUCCESSFULLY")
             return connection
 
         return None
 
     except Error as e:
-        print("MYSQL CONNECTION ERROR:", repr(e))
+        print("TIDB CONNECTION ERROR:", repr(e))
         return None
 
 
@@ -636,26 +646,34 @@ def chat():
             "content": user_message
         })
 
-        # ======================================
-        # OLLAMA REQUEST DATA
-        # ======================================
+      
+# ======================================
+# OLLAMA REQUEST DATA
+# ======================================
 
-        payload = {
-            "model": OLLAMA_MODEL,
-            "messages": messages,
-            "stream": False
-        }
+payload = {
+    "model": OLLAMA_MODEL,
+    "messages": messages,
+    "stream": False
+}
 
-        request_data = json.dumps(payload).encode("utf-8")
+request_data = json.dumps(payload).encode("utf-8")
 
-        ollama_request = urllib.request.Request(
-            OLLAMA_URL,
-            data=request_data,
-            headers={
-                "Content-Type": "application/json"
-            },
-            method="POST"
-        )
+OLLAMA_API_KEY = os.getenv("OLLAMA_API_KEY")
+
+if not OLLAMA_API_KEY:
+    raise RuntimeError("OLLAMA_API_KEY is missing.")
+
+ollama_request = urllib.request.Request(
+    OLLAMA_URL,
+    data=request_data,
+    headers={
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {OLLAMA_API_KEY}"
+    },
+    method="POST"
+)
+
 
         # ======================================
         # SEND REQUEST TO OLLAMA
