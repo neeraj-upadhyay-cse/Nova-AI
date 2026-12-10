@@ -1,3 +1,4 @@
+
 from flask import Flask, render_template, request, jsonify, session, redirect
 from dotenv import load_dotenv
 import mysql.connector
@@ -52,18 +53,11 @@ MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "")
 MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "novaai")
 
 # ==========================================
-# OLLAMA CLOUD CONFIGURATION
+# OLLAMA LOCAL CONFIGURATION
 # ==========================================
 
-OLLAMA_URL = os.getenv(
-    "OLLAMA_URL",
-    "https://ollama.com/v1/chat/completions"
-)
-
-OLLAMA_MODEL = os.getenv(
-    "OLLAMA_MODEL",
-    "deepseek-v4.1-flash"
-)
+OLLAMA_URL = "http://localhost:11434/api/chat"
+OLLAMA_MODEL = "llama3.2:3b"
 
 # ==========================================
 # MYSQL CONNECTION FUNCTION - TIDB CLOUD
@@ -509,7 +503,7 @@ IMAGE INPUT IS TEMPORARILY DISABLED.
 """
 
 # ==========================================
-# CHAT API - OLLAMA CLOUD
+# CHAT API - OLLAMA LOCAL
 # ==========================================
 
 @app.route("/chat", methods=["POST"])
@@ -600,7 +594,7 @@ def chat():
         })
 
         # ======================================
-        # OLLAMA CLOUD REQUEST DATA
+        # OLLAMA LOCAL REQUEST DATA
         # ======================================
 
         payload = {
@@ -611,29 +605,20 @@ def chat():
 
         request_data = json.dumps(payload).encode("utf-8")
 
-        ollama_api_key = os.getenv("OLLAMA_API_KEY")
-
-        if not ollama_api_key:
-            print("OLLAMA API KEY IS MISSING")
-            return jsonify({
-                "reply": "NovaAI is not configured correctly. Please contact the administrator."
-            }), 500
-
         ollama_request = urllib.request.Request(
             OLLAMA_URL,
             data=request_data,
             headers={
-                "Content-Type": "application/json",
-                "Authorization": f"Bearer {ollama_api_key}"
+                "Content-Type": "application/json"
             },
             method="POST"
         )
 
         # ======================================
-        # SEND REQUEST TO OLLAMA CLOUD
+        # SEND REQUEST TO OLLAMA LOCAL
         # ======================================
 
-        print("Connecting to Ollama Cloud...")
+        print("Connecting to Ollama Local...")
         print("Model:", OLLAMA_MODEL)
 
         try:
@@ -647,19 +632,36 @@ def chat():
             result = json.loads(response_data)
 
         except urllib.error.HTTPError as e:
-            print("OLLAMA HTTP ERROR:", e.code)
+            error_details = e.read().decode(
+                "utf-8",
+                errors="replace"
+            )
+
+            print(
+                "OLLAMA LOCAL HTTP ERROR:",
+                e.code,
+                error_details,
+                flush=True
+            )
+
             return jsonify({
-                "reply": "NovaAI could not get a response from the AI service. Please try again later."
+                "reply": "NovaAI could not get a response from the local AI service."
             }), 503
 
         except urllib.error.URLError as e:
-            print("OLLAMA CONNECTION ERROR:", type(e).__name__)
+            print(
+                "OLLAMA LOCAL CONNECTION ERROR:",
+                repr(e),
+                flush=True
+            )
+
             return jsonify({
-                "reply": "NovaAI cannot connect to Ollama Cloud. Please try again later."
+                "reply": "NovaAI cannot connect to Ollama Local. Please check whether Ollama is running."
             }), 503
 
         except TimeoutError:
-            print("OLLAMA TIMEOUT")
+            print("OLLAMA LOCAL TIMEOUT", flush=True)
+
             return jsonify({
                 "reply": "NovaAI is taking too long to respond. Please try again."
             }), 504
@@ -668,17 +670,11 @@ def chat():
         # EXTRACT AI RESPONSE
         # ======================================
 
-        choices = result.get("choices", [])
+        message_data = result.get("message", {})
         assistant_message = ""
 
-        if isinstance(choices, list) and choices:
-            first_choice = choices[0]
-
-            if isinstance(first_choice, dict):
-                message_data = first_choice.get("message", {})
-
-                if isinstance(message_data, dict):
-                    assistant_message = message_data.get("content", "")
+        if isinstance(message_data, dict):
+            assistant_message = message_data.get("content", "")
 
         if not isinstance(assistant_message, str):
             assistant_message = ""
@@ -687,11 +683,12 @@ def chat():
 
         if not assistant_message:
             print("OLLAMA RETURNED EMPTY OR INVALID RESPONSE")
+
             return jsonify({
                 "reply": "NovaAI could not generate a response. Please try again."
             }), 503
 
-        print("SUCCESS: Ollama Cloud response received.")
+        print("SUCCESS: Ollama Local response received.")
 
         return jsonify({
             "reply": assistant_message
@@ -762,7 +759,7 @@ def internal_server_error(error):
 if __name__ == "__main__":
 
     print("NovaAI Server Started 🚀")
-    print("AI Engine: Ollama Cloud")
+    print("AI Engine: Ollama Local")
     print("Model:", OLLAMA_MODEL)
 
     app.run(
