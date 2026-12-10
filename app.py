@@ -95,7 +95,7 @@ def get_db_connection():
         return None
 
     except Error as e:
-        print("TIDB CONNECTION ERROR:", repr(e))
+        print("TIDB CONNECTION ERROR:", repr(e), flush=True)
         return None
 
 # ==========================================
@@ -220,16 +220,16 @@ def login():
             "redirect": "/"
         })
 
-    except Error:
-        print("MYSQL LOGIN ERROR")
+    except Error as e:
+        print("MYSQL LOGIN ERROR:", repr(e), flush=True)
 
         return jsonify({
             "success": False,
             "message": "Database is temporarily unavailable."
         }), 503
 
-    except Exception:
-        print("LOGIN ERROR")
+    except Exception as e:
+        print("LOGIN ERROR:", repr(e), flush=True)
 
         return jsonify({
             "success": False,
@@ -377,28 +377,28 @@ def register():
             "redirect": "/"
         })
 
-    except Error:
+    except Error as e:
         if connection:
             try:
                 connection.rollback()
             except Exception:
                 pass
 
-        print("MYSQL REGISTER ERROR")
+        print("MYSQL REGISTER ERROR:", repr(e), flush=True)
 
         return jsonify({
             "success": False,
             "message": "Database is temporarily unavailable."
         }), 503
 
-    except Exception:
+    except Exception as e:
         if connection:
             try:
                 connection.rollback()
             except Exception:
                 pass
 
-        print("REGISTER ERROR")
+        print("REGISTER ERROR:", repr(e), flush=True)
 
         return jsonify({
             "success": False,
